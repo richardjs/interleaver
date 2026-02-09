@@ -72,6 +72,7 @@
 
   let currentListId = null;
   let session = null;
+  let wakeLock = null;
 
   // ============================================
   // Navigation
@@ -145,6 +146,68 @@
     if (!list) return;
     createList(list.name + ' (copy)', [...list.entries]);
     renderHome();
+  }
+
+  function initExportImport() {
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const lists = loadLists();
+      if (lists.length === 0) {
+        alert('No lists to export.');
+        return;
+      }
+      const data = JSON.stringify(lists, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'practice-lists.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importInput = document.getElementById('import-file');
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      importInput.click();
+    });
+
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (!Array.isArray(imported)) {
+            throw new Error('Invalid format');
+          }
+
+          // Validate structure
+          for (const item of imported) {
+            if (!item.name || !Array.isArray(item.entries)) {
+              throw new Error('Invalid list format');
+            }
+          }
+
+          // Merge with existing lists (add new IDs to avoid conflicts)
+          const existing = loadLists();
+          const newLists = imported.map(item => ({
+            id: generateId(),
+            name: item.name,
+            entries: item.entries
+          }));
+
+          saveLists([...existing, ...newLists]);
+          renderHome();
+          alert(`Imported ${newLists.length} list(s).`);
+        } catch (err) {
+          alert('Failed to import: ' + err.message);
+        }
+        importInput.value = '';
+      };
+      reader.readAsText(file);
+    });
   }
 
   function initHomeModal() {
@@ -336,6 +399,24 @@
   // Practice Session Logic
   // ============================================
 
+  async function requestWakeLock() {
+    if ('wakeLock' in navigator) {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch (err) {
+        // Wake lock request failed (e.g., low battery)
+        console.log('Wake lock failed:', err);
+      }
+    }
+  }
+
+  function releaseWakeLock() {
+    if (wakeLock) {
+      wakeLock.release();
+      wakeLock = null;
+    }
+  }
+
   function startSession(list, threshold) {
     // Initialize session state
     session = {
@@ -360,6 +441,7 @@
     });
 
     showScreen('practice');
+    requestWakeLock();
     pickNextEntry();
   }
 
@@ -509,6 +591,7 @@
           `Sections mastered: ${session.removed.length}`
         );
       }
+      releaseWakeLock();
       session = null;
       showScreen('home');
       renderHome();
@@ -522,6 +605,7 @@
   function init() {
     initNavigation();
     initHomeModal();
+    initExportImport();
     initEditor();
     initSessionStart();
     initPractice();

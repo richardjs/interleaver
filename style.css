@@ -155,6 +155,26 @@ footer {
   justify-content: center;
 }
 
+#screen-home footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-secondary {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-small {
+  background: #f5f5f5;
+  color: #666;
+  padding: 8px 16px;
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
 #lists-container {
   list-style: none;
 }
@@ -381,4 +401,108 @@ footer {
 #screen-practice footer {
   display: flex;
   gap: 0;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #121212;
+    color: #e0e0e0;
+  }
+
+  .screen {
+    background: #1e1e1e;
+  }
+
+  header {
+    background: #7c4dff;
+  }
+
+  footer {
+    border-top-color: #333;
+  }
+
+  .list-item {
+    border-bottom-color: #333;
+  }
+
+  .list-item:active {
+    background: #2a2a2a;
+  }
+
+  .list-item-count {
+    color: #999;
+  }
+
+  .btn-primary {
+    background: #7c4dff;
+  }
+
+  .btn-primary:active {
+    background: #6a3de8;
+  }
+
+  .btn-secondary {
+    background: #2d2d44;
+    color: #b39ddb;
+  }
+
+  .btn-small {
+    background: #2a2a2a;
+    color: #999;
+  }
+
+  .btn-cancel {
+    background: #2a2a2a;
+    color: #999;
+  }
+
+  #list-name,
+  .entry-input,
+  #threshold-input {
+    background: #2a2a2a;
+    border-color: #444;
+    color: #e0e0e0;
+  }
+
+  #list-name:focus,
+  .entry-input:focus,
+  #threshold-input:focus {
+    border-color: #7c4dff;
+  }
+
+  .setting {
+    background: #2a2a2a;
+  }
+
+  .setting-desc {
+    color: #999;
+  }
+
+  .modal {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-content {
+    background: #2a2a2a;
+  }
+
+  .error {
+    background: #4a2020;
+    color: #ff8a80;
+  }
+
+  #current-progress {
+    color: #999;
+  }
+
+  .btn-delete {
+    background: #4a2020;
+    color: #ff8a80;
+  }
+
+  .btn-remove-entry {
+    background: #4a2020;
+    color: #ff8a80;
+  }
 }
