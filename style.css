@@ -398,6 +398,17 @@ footer {
   margin-top: 8px;
 }
 
+#streak {
+  font-size: 0.95rem;
+  color: #4caf50;
+  margin-top: 12px;
+  font-weight: 500;
+}
+
+#streak.hidden {
+  display: none;
+}
+
 #screen-practice footer {
   display: flex;
   gap: 0;

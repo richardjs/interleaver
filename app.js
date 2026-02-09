@@ -432,7 +432,8 @@
         totalAttempts: 0,
         goodCount: 0,
         badCount: 0
-      }
+      },
+      streak: 0
     };
 
     // Initialize all counters to 0
@@ -464,6 +465,7 @@
     session.counters[entry]++;
     session.stats.totalAttempts++;
     session.stats.goodCount++;
+    session.streak++;
 
     // Check if mastered
     if (session.counters[entry] >= session.threshold) {
@@ -486,6 +488,7 @@
     session.counters[entry] = 0;
     session.stats.totalAttempts++;
     session.stats.badCount++;
+    session.streak = 0;
 
     pickNextEntry();
   }
@@ -507,6 +510,14 @@
     document.getElementById('current-progress').textContent = `${count} / ${session.threshold}`;
     document.getElementById('stat-active').textContent = `${session.active.length} active`;
     document.getElementById('stat-removed').textContent = `${session.removed.length} mastered`;
+
+    const streakEl = document.getElementById('streak');
+    if (session.streak >= 3) {
+      streakEl.textContent = `${session.streak} in a row!`;
+      streakEl.classList.remove('hidden');
+    } else {
+      streakEl.classList.add('hidden');
+    }
   }
 
   function flashButton(btn) {
