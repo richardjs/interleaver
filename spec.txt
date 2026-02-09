@@ -1,0 +1,26 @@
+I want a simple web app for interleaved practice of a piece of music.
+
+Build it using plain JavaScript and CSS, with no external dependencies. It
+should all be static and use localstorage for storage.
+
+It will almost exclusively be used from a phone, so make it mobile-friendly.
+
+Here's what I want to be able to do:
+
+1. Define sections to practice
+I want to be able to create a list of text descriptions of sections to practice.
+I want to be able to save these lists and return to them.
+
+2. Practice a list
+For each list, I want to be able to start a practice session that does the
+following:
+	1. Give me a random entry from the list
+	2. Ask for feedback, either a "good" or "bad" run
+	3. If a good run, increment a counter for that entry
+	4. If a bad run, set the counter for that entry to 0
+	5. Go to step 1, except:	
+		a. choose every item from the list before repeating items
+		b. if a entry hits a configurable number on the counter (default
+		   5), remove it from the list of choices for that session
+		c. if the list of entries to choose from is <5, add a random
+		   entry from the removed entries back to the list

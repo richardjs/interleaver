@@ -1,0 +1,110 @@
+Interleaved Practice Web App - Implementation Plan
+==================================================
+
+OVERVIEW
+--------
+A mobile-first web app for interleaved music practice. Plain JS/CSS, no
+dependencies, localStorage for persistence.
+
+FILES TO CREATE
+---------------
+1. index.html - Main HTML structure
+2. style.css - Mobile-first styling
+3. app.js - Application logic
+
+DATA MODEL
+----------
+Lists stored in localStorage as JSON:
+{
+  "lists": [
+    {
+      "id": "uuid",
+      "name": "Piece Name",
+      "entries": ["Section A", "Section B", ...]
+    }
+  ]
+}
+
+Session state (in-memory only, not persisted):
+{
+  "listId": "uuid",
+  "threshold": 5,
+  "counters": { "Section A": 2, "Section B": 0, ... },
+  "active": ["Section A", "Section B", ...],
+  "removed": ["Section C", ...],
+  "currentRound": ["Section A"],  // entries not yet shown this round
+  "currentEntry": "Section A"
+}
+
+SCREENS/VIEWS
+-------------
+1. Home Screen
+   - List of saved practice lists
+   - "New List" button
+   - Tap a list to see options (Practice / Edit / Delete)
+
+2. List Editor Screen
+   - Name input
+   - Text entries (add/edit/delete)
+   - Enforce minimum 5 entries before saving
+   - Save / Cancel buttons
+
+3. Session Start Screen
+   - Threshold setting (number input, default 5)
+   - "Start Practice" button
+
+4. Practice Screen
+   - Display current section name (large, centered)
+   - "Good" and "Bad" buttons
+   - Show progress: active count, removed count
+   - "End Session" button
+
+IMPLEMENTATION STEPS
+--------------------
+Step 1: Create index.html
+   - Basic HTML5 structure
+   - Viewport meta for mobile
+   - Link CSS and JS
+   - Container divs for each screen (shown/hidden via JS)
+
+Step 2: Create style.css
+   - CSS reset / base styles
+   - Mobile-first layout (flexbox)
+   - Large touch targets for buttons (min 44px)
+   - Clear typography, readable on small screens
+   - Screen visibility classes (.hidden)
+
+Step 3: Create app.js - Data Layer
+   - localStorage helpers (load/save lists)
+   - Generate UUIDs for list IDs
+   - CRUD operations for lists
+
+Step 4: Create app.js - Navigation
+   - showScreen() function to toggle views
+   - Wire up navigation buttons
+
+Step 5: Create app.js - List Management UI
+   - Render home screen list
+   - List editor: add/remove entries, validation (min 5)
+   - Save/edit/delete lists
+
+Step 6: Create app.js - Practice Session Logic
+   - Initialize session state from list
+   - pickNextEntry(): random from currentRound, refill when empty
+   - handleGood(): increment counter, check threshold, manage active/removed
+   - handleBad(): reset counter to 0
+   - Rebalancing: if active < 5, pull from removed (keep counter)
+   - Update UI after each action
+
+Step 7: Polish & Test
+   - Test on mobile viewport
+   - Edge cases: exactly 5 entries, rapid taps
+   - Smooth transitions between screens
+
+EDGE CASES TO HANDLE
+--------------------
+- List must have >= 5 entries to save
+- If all entries are in "removed" and active < 5, pull entries back
+- Removed entries keep their counter when returning to active
+- "Good" on a returned entry at threshold-1 immediately removes it again
+- Prevent double-taps registering multiple times

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interleaved Practice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Home Screen -->
+    <div id="screen-home" class="screen">
+      <header>
+        <h1>Practice Lists</h1>
+      </header>
+      <main>
+        <ul id="lists-container"></ul>
+      </main>
+      <footer>
+        <button id="btn-new-list" class="btn btn-primary">New List</button>
+      </footer>
+    </div>
+
+    <!-- List Editor Screen -->
+    <div id="screen-editor" class="screen hidden">
+      <header>
+        <button id="btn-editor-back" class="btn btn-back">Cancel</button>
+        <h1 id="editor-title">New List</h1>
+        <button id="btn-editor-save" class="btn btn-save">Save</button>
+      </header>
+      <main>
+        <input type="text" id="list-name" placeholder="List name" autocomplete="off">
+        <div id="entries-container"></div>
+        <button id="btn-add-entry" class="btn btn-secondary">+ Add Section</button>
+        <p id="editor-error" class="error hidden"></p>
+      </main>
+    </div>
+
+    <!-- Session Start Screen -->
+    <div id="screen-session-start" class="screen hidden">
+      <header>
+        <button id="btn-session-back" class="btn btn-back">Back</button>
+        <h1 id="session-list-name">Practice</h1>
+      </header>
+      <main>
+        <div class="setting">
+          <label for="threshold-input">Mastery threshold</label>
+          <p class="setting-desc">Good runs needed to master a section</p>
+          <input type="number" id="threshold-input" value="5" min="1" max="20">
+        </div>
+      </main>
+      <footer>
+        <button id="btn-start-practice" class="btn btn-primary">Start Practice</button>
+      </footer>
+    </div>
+
+    <!-- Practice Screen -->
+    <div id="screen-practice" class="screen hidden">
+      <header>
+        <button id="btn-end-session" class="btn btn-back">End</button>
+        <div id="practice-stats">
+          <span id="stat-active">0 active</span>
+          <span id="stat-removed">0 mastered</span>
+        </div>
+      </header>
+      <main>
+        <div id="current-section"></div>
+      </main>
+      <footer>
+        <button id="btn-bad" class="btn btn-bad">Bad</button>
+        <button id="btn-good" class="btn btn-good">Good</button>
+      </footer>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
