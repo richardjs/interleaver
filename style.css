@@ -122,20 +122,32 @@ footer {
   background: #4caf50;
   color: #fff;
   margin-left: 8px;
+  transition: transform 0.1s, background 0.1s;
 }
 
 .btn-good:active {
   background: #43a047;
 }
 
+.btn-good.flash {
+  transform: scale(1.05);
+  background: #66bb6a;
+}
+
 .btn-bad {
   background: #f44336;
   color: #fff;
   margin-right: 8px;
+  transition: transform 0.1s, background 0.1s;
 }
 
 .btn-bad:active {
   background: #e53935;
+}
+
+.btn-bad.flash {
+  transform: scale(1.05);
+  background: #ef5350;
 }
 
 /* Home screen */
@@ -170,22 +182,6 @@ footer {
   font-size: 0.9rem;
 }
 
-.list-item-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.list-item-actions .btn {
-  padding: 8px 12px;
-  min-height: 40px;
-  font-size: 0.875rem;
-}
-
-.btn-edit {
-  background: #e0e0e0;
-  color: #333;
-}
-
 .btn-delete {
   background: #ffebee;
   color: #c62828;
@@ -195,6 +191,54 @@ footer {
   text-align: center;
   color: #666;
   padding: 40px 20px;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.modal-content h2 {
+  font-size: 1.25rem;
+  margin-bottom: 20px;
+  text-align: center;
+  word-break: break-word;
+}
+
+.modal-content .btn {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.modal-content .btn:last-child {
+  margin-bottom: 0;
+}
+
+.btn-cancel {
+  background: #f5f5f5;
+  color: #666;
 }
 
 /* Editor screen */
@@ -314,15 +358,24 @@ footer {
   color: #c8e6c9;
 }
 
-#current-section {
+#screen-practice main {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
+}
+
+#current-section {
   font-size: 1.5rem;
   font-weight: 600;
   text-align: center;
   padding: 20px;
+}
+
+#current-progress {
+  font-size: 1.1rem;
+  color: #666;
+  margin-top: 8px;
 }
 
 #screen-practice footer {

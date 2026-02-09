@@ -97,6 +97,8 @@
   // Home Screen
   // ============================================
 
+  let selectedListId = null;
+
   function renderHome() {
     const container = document.getElementById('lists-container');
     const lists = loadLists();
@@ -112,48 +114,77 @@
           <div class="list-item-name">${escapeHtml(list.name)}</div>
           <div class="list-item-count">${list.entries.length} sections</div>
         </div>
-        <div class="list-item-actions">
-          <button class="btn btn-edit" data-action="edit" data-id="${list.id}">Edit</button>
-          <button class="btn btn-delete" data-action="delete" data-id="${list.id}">Delete</button>
-        </div>
       </li>
     `).join('');
 
-    // Add click handlers
+    // Add click handlers to open modal
     container.querySelectorAll('.list-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        // Ignore clicks on buttons
-        if (e.target.closest('.list-item-actions')) return;
-
+      item.addEventListener('click', () => {
         const id = item.dataset.id;
         const list = getList(id);
         if (list) {
-          openSessionStart(list);
+          openListModal(list);
         }
       });
     });
+  }
 
-    container.querySelectorAll('[data-action="edit"]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.id;
-        const list = getList(id);
-        if (list) {
-          openEditor(list);
-        }
-      });
+  function openListModal(list) {
+    selectedListId = list.id;
+    document.getElementById('modal-list-name').textContent = list.name;
+    document.getElementById('list-actions-modal').classList.remove('hidden');
+  }
+
+  function closeListModal() {
+    document.getElementById('list-actions-modal').classList.add('hidden');
+    selectedListId = null;
+  }
+
+  function duplicateList(id) {
+    const list = getList(id);
+    if (!list) return;
+    createList(list.name + ' (copy)', [...list.entries]);
+    renderHome();
+  }
+
+  function initHomeModal() {
+    const modal = document.getElementById('list-actions-modal');
+
+    modal.querySelector('[data-action="practice"]').addEventListener('click', () => {
+      const list = getList(selectedListId);
+      closeListModal();
+      if (list) openSessionStart(list);
     });
 
-    container.querySelectorAll('[data-action="delete"]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = btn.dataset.id;
-        const list = getList(id);
-        if (list && confirm(`Delete "${list.name}"?`)) {
-          deleteList(id);
-          renderHome();
-        }
-      });
+    modal.querySelector('[data-action="edit"]').addEventListener('click', () => {
+      const list = getList(selectedListId);
+      closeListModal();
+      if (list) openEditor(list);
+    });
+
+    modal.querySelector('[data-action="duplicate"]').addEventListener('click', () => {
+      duplicateList(selectedListId);
+      closeListModal();
+    });
+
+    modal.querySelector('[data-action="delete"]').addEventListener('click', () => {
+      const list = getList(selectedListId);
+      if (list && confirm(`Delete "${list.name}"?`)) {
+        deleteList(selectedListId);
+        renderHome();
+      }
+      closeListModal();
+    });
+
+    modal.querySelector('[data-action="cancel"]').addEventListener('click', () => {
+      closeListModal();
+    });
+
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeListModal();
+      }
     });
   }
 
@@ -315,7 +346,12 @@
       active: [...list.entries],
       removed: [],
       currentRound: [...list.entries],
-      currentEntry: null
+      currentEntry: null,
+      stats: {
+        totalAttempts: 0,
+        goodCount: 0,
+        badCount: 0
+      }
     };
 
     // Initialize all counters to 0
@@ -344,6 +380,8 @@
   function handleGood() {
     const entry = session.currentEntry;
     session.counters[entry]++;
+    session.stats.totalAttempts++;
+    session.stats.goodCount++;
 
     // Check if mastered
     if (session.counters[entry] >= session.threshold) {
@@ -364,6 +402,8 @@
   function handleBad() {
     const entry = session.currentEntry;
     session.counters[entry] = 0;
+    session.stats.totalAttempts++;
+    session.stats.badCount++;
 
     pickNextEntry();
   }
@@ -381,8 +421,15 @@
 
   function renderPractice() {
     document.getElementById('current-section').textContent = session.currentEntry;
+    const count = session.counters[session.currentEntry];
+    document.getElementById('current-progress').textContent = `${count} / ${session.threshold}`;
     document.getElementById('stat-active').textContent = `${session.active.length} active`;
     document.getElementById('stat-removed').textContent = `${session.removed.length} mastered`;
+  }
+
+  function flashButton(btn) {
+    btn.classList.add('flash');
+    setTimeout(() => btn.classList.remove('flash'), 150);
   }
 
   function initPractice() {
@@ -392,18 +439,37 @@
     // Prevent double-taps
     let processing = false;
 
-    goodBtn.addEventListener('click', () => {
-      if (processing) return;
+    function triggerGood() {
+      if (processing || !session) return;
       processing = true;
+      flashButton(goodBtn);
       handleGood();
       setTimeout(() => { processing = false; }, 200);
-    });
+    }
 
-    badBtn.addEventListener('click', () => {
-      if (processing) return;
+    function triggerBad() {
+      if (processing || !session) return;
       processing = true;
+      flashButton(badBtn);
       handleBad();
       setTimeout(() => { processing = false; }, 200);
+    }
+
+    goodBtn.addEventListener('click', triggerGood);
+    badBtn.addEventListener('click', triggerBad);
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!session) return;
+      if (e.target.tagName === 'INPUT') return;
+
+      if (e.key === 'g' || e.key === 'G' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        triggerGood();
+      } else if (e.key === 'b' || e.key === 'B' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        triggerBad();
+      }
     });
   }
 
@@ -432,6 +498,17 @@
 
     // Practice -> Home (end session)
     document.getElementById('btn-end-session').addEventListener('click', () => {
+      if (session && session.stats.totalAttempts > 0) {
+        const stats = session.stats;
+        const pct = Math.round((stats.goodCount / stats.totalAttempts) * 100);
+        alert(
+          `Session Summary\n\n` +
+          `Total attempts: ${stats.totalAttempts}\n` +
+          `Good: ${stats.goodCount} (${pct}%)\n` +
+          `Bad: ${stats.badCount}\n` +
+          `Sections mastered: ${session.removed.length}`
+        );
+      }
       session = null;
       showScreen('home');
       renderHome();
@@ -444,6 +521,7 @@
 
   function init() {
     initNavigation();
+    initHomeModal();
     initEditor();
     initSessionStart();
     initPractice();

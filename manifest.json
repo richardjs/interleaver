@@ -1,0 +1,17 @@
+{
+  "name": "Interleaved Practice",
+  "short_name": "Practice",
+  "description": "Interleaved practice for music sections",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6200ee",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

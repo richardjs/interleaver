@@ -3,8 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6200ee">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Interleaved Practice</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
   <div id="app">
@@ -16,6 +22,16 @@
       </header>
       <main>
         <ul id="lists-container"></ul>
+        <div id="list-actions-modal" class="modal hidden">
+          <div class="modal-content">
+            <h2 id="modal-list-name"></h2>
+            <button class="btn btn-primary" data-action="practice">Practice</button>
+            <button class="btn btn-secondary" data-action="edit">Edit</button>
+            <button class="btn btn-secondary" data-action="duplicate">Duplicate</button>
+            <button class="btn btn-delete" data-action="delete">Delete</button>
+            <button class="btn btn-cancel" data-action="cancel">Cancel</button>
+          </div>
+        </div>
       </main>
       <footer>
         <button id="btn-new-list" class="btn btn-primary">New List</button>
@@ -66,6 +82,7 @@
       </header>
       <main>
         <div id="current-section"></div>
+        <div id="current-progress"></div>
       </main>
       <footer>
         <button id="btn-bad" class="btn btn-bad">Bad</button>
