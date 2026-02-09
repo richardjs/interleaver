@@ -288,7 +288,8 @@
     const container = document.getElementById('entries-container');
 
     container.innerHTML = entries.map((entry, index) => `
-      <div class="entry-row">
+      <div class="entry-row" draggable="true">
+        <span class="drag-handle" title="Drag to reorder">&#9776;</span>
         <input type="text" class="entry-input" value="${escapeHtml(entry)}" placeholder="Section ${index + 1}" autocomplete="off">
         <button class="btn btn-remove-entry" title="Remove">&times;</button>
       </div>
@@ -304,6 +305,17 @@
         }
       });
     });
+
+    // Add drag-and-drop handlers
+    initDragAndDrop(container);
+  }
+
+  let draggedRow = null;
+
+  function initDragAndDrop(container) {
+    container.querySelectorAll('.entry-row').forEach(row => {
+      addDragHandlers(row, container);
+    });
   }
 
   function updateEntryPlaceholders() {
@@ -318,6 +330,34 @@
     return Array.from(inputs).map(input => input.value.trim()).filter(v => v.length > 0);
   }
 
+  function addDragHandlers(row, container) {
+    row.addEventListener('dragstart', (e) => {
+      draggedRow = row;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    row.addEventListener('dragend', () => {
+      row.classList.remove('dragging');
+      draggedRow = null;
+      updateEntryPlaceholders();
+    });
+
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (!draggedRow || draggedRow === row) return;
+
+      const rect = row.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+
+      if (e.clientY < midY) {
+        container.insertBefore(draggedRow, row);
+      } else {
+        container.insertBefore(draggedRow, row.nextSibling);
+      }
+    });
+  }
+
   function initEditor() {
     // Add entry button
     document.getElementById('btn-add-entry').addEventListener('click', () => {
@@ -326,7 +366,9 @@
 
       const row = document.createElement('div');
       row.className = 'entry-row';
+      row.draggable = true;
       row.innerHTML = `
+        <span class="drag-handle" title="Drag to reorder">&#9776;</span>
         <input type="text" class="entry-input" value="" placeholder="Section ${count + 1}" autocomplete="off">
         <button class="btn btn-remove-entry" title="Remove">&times;</button>
       `;
@@ -338,6 +380,9 @@
         row.remove();
         updateEntryPlaceholders();
       });
+
+      // Add drag handlers
+      addDragHandlers(row, container);
 
       // Focus new input
       row.querySelector('.entry-input').focus();

@@ -290,6 +290,25 @@ footer {
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.entry-row.dragging {
+  opacity: 0.5;
+}
+
+.drag-handle {
+  cursor: grab;
+  padding: 8px;
+  color: #999;
+  font-size: 1.1rem;
+  user-select: none;
+  touch-action: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
 }
 
 .entry-input {
@@ -515,5 +534,13 @@ footer {
   .btn-remove-entry {
     background: #4a2020;
     color: #ff8a80;
+  }
+
+  .entry-row {
+    background: #2a2a2a;
+  }
+
+  .drag-handle {
+    color: #666;
   }
 }
